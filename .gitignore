@@ -22,3 +22,4 @@ vapoursynth/build/.vs/*
 *.py
 *.dll
 *.exe
+.DS_Store

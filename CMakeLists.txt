@@ -14,13 +14,19 @@ endif ()
 
 add_library(yadifmod2 SHARED
     src/proc_filter.cpp
-    src/proc_filter_avx.cpp
-    src/proc_filter_avx2.cpp
-    src/proc_filter_sse2.cpp
-    src/proc_filter_sse41.cpp
-    src/proc_filter_ssse3.cpp
+    src/proc_filter_arm64_stubs.cpp
     src/yadifmod2.cpp
 )
+
+if (NOT CMAKE_SYSTEM_PROCESSOR MATCHES "arm64|aarch64")
+    target_sources(yadifmod2 PRIVATE
+        src/proc_filter_avx.cpp
+        src/proc_filter_avx2.cpp
+        src/proc_filter_sse2.cpp
+        src/proc_filter_sse41.cpp
+        src/proc_filter_ssse3.cpp
+    )
+endif()
 
 if (NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE "Release" CACHE STRING "" FORCE)
@@ -28,11 +34,13 @@ endif()
 
 message(STATUS "Build type - ${CMAKE_BUILD_TYPE}")
 
-set_source_files_properties(src/proc_filter_sse2.cpp PROPERTIES COMPILE_OPTIONS "-mfpmath=sse;-msse2")
-set_source_files_properties(src/proc_filter_ssse3.cpp PROPERTIES COMPILE_OPTIONS "-mssse3")
-set_source_files_properties(src/proc_filter_sse41.cpp PROPERTIES COMPILE_OPTIONS "-msse4.1")
-set_source_files_properties(src/proc_filter_avx.cpp PROPERTIES COMPILE_OPTIONS "-mavx")
-set_source_files_properties(src/proc_filter_avx2.cpp PROPERTIES COMPILE_OPTIONS "-mavx2;-mfma")
+if (NOT CMAKE_SYSTEM_PROCESSOR MATCHES "arm64|aarch64")
+    set_source_files_properties(src/proc_filter_sse2.cpp PROPERTIES COMPILE_OPTIONS "-mfpmath=sse;-msse2")
+    set_source_files_properties(src/proc_filter_ssse3.cpp PROPERTIES COMPILE_OPTIONS "-mssse3")
+    set_source_files_properties(src/proc_filter_sse41.cpp PROPERTIES COMPILE_OPTIONS "-msse4.1")
+    set_source_files_properties(src/proc_filter_avx.cpp PROPERTIES COMPILE_OPTIONS "-mavx")
+    set_source_files_properties(src/proc_filter_avx2.cpp PROPERTIES COMPILE_OPTIONS "-mavx2;-mfma")
+endif()
 
 target_include_directories(yadifmod2 PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/src
